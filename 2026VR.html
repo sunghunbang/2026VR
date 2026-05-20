@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026VR — 학교공간 3D모델링 · VR제작 프로젝트 참여학생 모집</title>
+<meta name="description" content="예혼(드로잉) 전시장 실사 VR 제작 — 충남예술고등학교 자율프로젝트">
+<meta property="og:title" content="2026VR — 학교공간 3D모델링 · VR제작 프로젝트">
+<meta property="og:description" content="예혼(드로잉) 전시장을 실사 VR로 제작하는 자율프로젝트. 선착순 10명, 전공 무관 누구나 참여 가능.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05080f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0b0f18;
+  --surface:#111827;
+  --surface2:#1a2236;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --text1:#e8eeff;
+  --text2:#7b8fad;
+  --text3:#3f5070;
+  --blue:#3b8de0;
+  --blue-dim:rgba(59,141,224,0.12);
+  --blue-line:rgba(59,141,224,0.3);
+  --green:#7ab82e;
+  --green-dim:rgba(122,184,46,0.1);
+  --green-line:rgba(122,184,46,0.3);
+  --accent:#4fa3f7;
+  --r:12px;
+  --r-sm:8px;
+}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:'Noto Sans KR',sans-serif;
+  background:var(--bg);
+  color:var(--text1);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:3rem 1rem 5rem;
+}
+
+/* ─── NOISE LAYER ─── */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size:200px;
+  pointer-events:none;
+  z-index:0;
+}
+
+.wrap{
+  width:100%;
+  max-width:580px;
+  position:relative;
+  z-index:1;
+}
+
+/* ─── EYEBROW ─── */
+.eyebrow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:2rem;
+}
+.eyebrow-line{
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2));
+}
+.eyebrow-text{
+  font-family:'Space Mono',monospace;
+  font-size:10px;
+  color:var(--text3);
+  letter-spacing:0.18em;
+  white-space:nowrap;
+}
+
+/* ─── HERO ─── */
+.hero{
+  background:var(--surface);
+  border:0.5px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  margin-bottom:12px;
+}
+
+.hero-top{
+  padding:2.25rem 2rem 2rem;
+  position:relative;
+  overflow:hidden;
+}
+
+/* animated grid */
+.grid-bg{
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(var(--blue-dim) 1px,transparent 1px),
+    linear-gradient(90deg,var(--blue-dim) 1px,transparent 1px);
+  background-size:36px 36px;
+  animation:gridScroll 18s linear infinite;
+}
+@keyframes gridScroll{
+  from{background-position:0 0}
+  to{background-position:36px 36px}
+}
+
+/* perspective lines */
+.hero-top::after{
+  content:'';
+  position:absolute;
+  left:50%;
+  bottom:-1px;
+  transform:translateX(-50%);
+  width:200%;
+  height:60px;
+  background:linear-gradient(to bottom,transparent,var(--surface));
+}
+
+.year-badge{
+  font-family:'Space Mono',monospace;
+  font-size:10px;
+  color:var(--blue);
+  border:1px solid var(--blue-line);
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:3px 10px 3px 8px;
+  border-radius:3px;
+  margin-bottom:16px;
+  letter-spacing:0.1em;
+  position:relative;
+}
+.year-badge::before{
+  content:'';
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--blue);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.hero-title{
+  font-size:clamp(26px,6vw,36px);
+  font-weight:900;
+  color:#f0f6ff;
+  line-height:1.2;
+  letter-spacing:-0.01em;
+  position:relative;
+  margin-bottom:12px;
+}
+.hero-title .dim{color:var(--text2);font-weight:300}
+.hero-title .c-blue{color:var(--accent)}
+.hero-title .c-green{color:var(--green)}
+
+.hero-desc{
+  font-size:14px;
+  color:var(--text2);
+  line-height:1.7;
+  position:relative;
+  max-width:420px;
+}
+
+/* stat strip */
+.stat-strip{
+  display:flex;
+  border-top:0.5px solid var(--border);
+}
+.stat-item{
+  flex:1;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  border-right:0.5px solid var(--border);
+}
+.stat-item:last-child{border-right:none}
+.stat-val{
+  font-family:'Space Mono',monospace;
+  font-size:18px;
+  font-weight:700;
+  color:var(--accent);
+}
+.stat-lbl{font-size:11px;color:var(--text2);text-align:center;line-height:1.4}
+
+/* ─── CARDS ─── */
+.card{
+  background:var(--surface);
+  border:0.5px solid var(--border);
+  border-radius:var(--r);
+  padding:1.5rem 1.75rem;
+  margin-bottom:12px;
+}
+
+.sec-label{
+  font-family:'Space Mono',monospace;
+  font-size:9px;
+  color:var(--text3);
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+
+/* open banner */
+.open-banner{
+  background:var(--blue-dim);
+  border:0.5px solid var(--blue-line);
+  border-radius:var(--r-sm);
+  padding:14px 16px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.open-icon{font-size:22px;color:var(--blue);flex-shrink:0}
+.open-text strong{
+  display:block;font-size:14px;font-weight:700;
+  color:var(--accent);margin-bottom:2px;
+}
+.open-text span{font-size:12px;color:var(--text2)}
+.open-pill{
+  margin-left:auto;
+  display:flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:700;color:var(--green);
+  background:var(--green-dim);
+  border:0.5px solid var(--green-line);
+  padding:4px 10px;border-radius:20px;
+  flex-shrink:0;white-space:nowrap;
+}
+
+/* contact box */
+.contact-box{
+  border:1.5px solid var(--blue);
+  border-radius:var(--r-sm);
+  padding:16px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  background:var(--blue-dim);
+}
+.contact-left strong{
+  display:block;font-size:14px;font-weight:700;
+  color:var(--text1);margin-bottom:3px;
+}
+.contact-left span{font-size:12px;color:var(--text2)}
+.contact-right{
+  font-family:'Space Mono',monospace;
+  font-size:15px;font-weight:700;
+  color:var(--accent);text-align:right;line-height:1.5;
+  flex-shrink:0;
+}
+
+/* step list */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step-row{display:flex;align-items:flex-start;gap:14px}
+.step-num{
+  font-family:'Space Mono',monospace;
+  font-size:10px;font-weight:700;
+  color:var(--bg);background:var(--blue);
+  width:22px;height:22px;
+  border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;
+}
+.step-content{flex:1}
+.step-title{font-size:14px;font-weight:700;color:var(--text1);margin-bottom:2px}
+.step-sub{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* highlight box */
+.hl-box{
+  background:var(--surface2);
+  border-left:3px solid var(--blue);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:14px 16px;
+  margin-top:14px;
+}
+.hl-label{font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.hl-text{font-size:13px;color:var(--text1);line-height:1.75}
+
+/* tools */
+.tools-row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface2);
+  border:0.5px solid var(--border2);
+  border-radius:20px;
+  padding:5px 13px;
+  font-size:12px;color:var(--text2);
+}
+.chip i{font-size:14px;color:var(--blue)}
+
+/* divider */
+.div{border:none;border-top:0.5px solid var(--border);margin:1.25rem 0}
+
+/* ─── FOOTER BAR ─── */
+.footer-bar{
+  background:var(--surface);
+  border:0.5px solid var(--border);
+  border-radius:var(--r);
+  padding:1.25rem 1.75rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.quota-wrap{}
+.quota{display:flex;align-items:baseline;gap:6px}
+.quota-n{
+  font-family:'Space Mono',monospace;
+  font-size:38px;font-weight:700;
+  color:var(--accent);line-height:1;
+}
+.quota-unit{font-size:14px;color:var(--text2)}
+.quota-desc{font-size:11px;color:var(--text3);margin-top:4px}
+.school-info{text-align:right;font-size:11px;color:var(--text3);line-height:1.7}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:480px){
+  body{padding:1.5rem 0.75rem 4rem}
+  .hero-top{padding:1.75rem 1.25rem 1.75rem}
+  .card{padding:1.25rem}
+  .footer-bar{padding:1.25rem}
+  .open-pill{display:none}
+  .contact-box{flex-direction:column;align-items:flex-start}
+  .contact-right{font-size:18px}
+  .stat-val{font-size:15px}
+  .quota-n{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="eyebrow">
+    <span class="eyebrow-line" style="background:linear-gradient(90deg,transparent,rgba(255,255,255,0.07))"></span>
+    <span class="eyebrow-text">충남예술고등학교 · 2026 자율프로젝트</span>
+    <span class="eyebrow-line" style="background:linear-gradient(90deg,rgba(255,255,255,0.07),transparent)"></span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="grid-bg"></div>
+      <div class="year-badge">2026VR PROJECT</div>
+      <h1 class="hero-title">
+        학교공간<br>
+        <span class="c-blue">3D 모델링</span> <span class="dim">&amp;</span> <span class="c-green">VR</span> 제작<br>
+        <span class="dim" style="font-size:0.6em;letter-spacing:0.01em">참여학생 모집</span>
+      </h1>
+      <p class="hero-desc">
+        예혼(드로잉) 전시장을 직접 3D로 모델링하고<br>
+        누구나 체험할 수 있는 <strong style="color:var(--text1)">VR 가상공간</strong>으로 제작하는 프로젝트
+      </p>
+    </div>
+    <div class="stat-strip">
+      <div class="stat-item">
+        <span class="stat-val">3D</span>
+        <span class="stat-lbl">공간 모델링</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">VR</span>
+        <span class="stat-lbl">가상공간 체험</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">실사</span>
+        <span class="stat-lbl">예혼 전시장 재현</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-val">생기부</span>
+        <span class="stat-lbl">자율활동 기재</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 참여 자격 + 신청 -->
+  <div class="card">
+    <div class="sec-label">참여 자격</div>
+    <div class="open-banner">
+      <i class="ti ti-users open-icon" aria-hidden="true"></i>
+      <div class="open-text">
+        <strong>1학년 · 2학년 누구나!</strong>
+        <span>디자인 전공 지망생이 아니어도 참여 가능합니다</span>
+      </div>
+      <div class="open-pill">
+        <i class="ti ti-check" aria-hidden="true"></i>전공 무관
+      </div>
+    </div>
+    <div class="sec-label" style="margin-top:1.25rem">참여 신청</div>
+    <div class="contact-box">
+      <div class="contact-left">
+        <strong>참여 희망 학생은 성훈샘에게 문의</strong>
+        <span>선착순 10명 — 정원 초과 시 마감</span>
+      </div>
+      <div class="contact-right">내일<br>점심시간</div>
+    </div>
+  </div>
+
+  <!-- 활동 내용 -->
+  <div class="card">
+    <div class="sec-label">프로젝트 활동 내용</div>
+    <div class="steps">
+      <div class="step-row">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">딜라이텍스 프로그램 학습 &amp; 환경 세팅</div>
+          <div class="step-sub">아이패드 / 개인 노트북 개별 설치 및 기초 툴 연습</div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">예혼(드로잉) 전시장 실측 &amp; 자료 수집</div>
+          <div class="step-sub">전시 공간 촬영 · 스케치 → 3D 제작을 위한 참고 데이터 구성</div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">학교 공간 3D 모델링 제작</div>
+          <div class="step-sub">전시 공간 구조 · 벽면 · 배치를 실사에 가깝게 모델링</div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">VR 가상공간 완성 &amp; 직접 체험</div>
+          <div class="step-sub">내가 만든 전시 공간을 VR로 탐색하는 최종 체험</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="div">
+
+    <div class="sec-label">준비물 &amp; 사용 툴</div>
+    <div class="tools-row">
+      <div class="chip"><i class="ti ti-brand-unity" aria-hidden="true"></i>딜라이텍스</div>
+      <div class="chip"><i class="ti ti-device-ipad" aria-hidden="true"></i>아이패드</div>
+      <div class="chip"><i class="ti ti-device-laptop" aria-hidden="true"></i>개인 노트북</div>
+      <div class="chip"><i class="ti ti-clock" aria-hidden="true"></i>점심시간 · 자율활동</div>
+      <div class="chip"><i class="ti ti-360" aria-hidden="true"></i>VR 체험</div>
+    </div>
+
+    <hr class="div">
+
+    <div class="sec-label">생기부 기재 예시 (자율활동)</div>
+    <div class="hl-box">
+      <div class="hl-label">개인 학교생활기록부 자율활동란 기재 가능</div>
+      <div class="hl-text">
+        3D 모델링 프로그램(딜라이텍스)을 활용하여 학교 전시 공간(예혼·드로잉전)을 직접 VR 가상공간으로 제작하고, 자신이 구현한 가상공간을 체험하는 공간 디자인 프로젝트를 완료함.
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer-bar">
+    <div class="quota-wrap">
+      <div class="quota">
+        <span class="quota-n">10</span>
+        <span class="quota-unit">명 선착순</span>
+      </div>
+      <div class="quota-desc">내일 점심시간 · 성훈샘에게 직접 문의</div>
+    </div>
+    <div class="school-info">
+      충남예술고등학교<br>
+      자율프로젝트 활동 · 2026
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+</body>
+</html>
